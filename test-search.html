@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Search</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background:#f7f7f7 }
+        #results .article { background: #fff; padding:12px; margin:10px 0; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,0.08) }
+        .article img { max-width:140px; max-height:90px; object-fit:cover; float:left; margin-right:12px; border-radius:4px }
+        .article h3 { margin:0 0 6px 0; font-size:16px }
+        .article p { margin:0; color:#444; font-size:13px }
+        .meta { font-size:12px; color:#666; margin-bottom:8px }
+        .clear { clear:both }
+    </style>
+</head>
+<body>
+    <h1>Test Search Functionality</h1>
+    <input type="text" id="searchInput" placeholder="Enter search term">
+    <button onclick="testSearch()">Search</button>
+    <div id="results"></div>
+
+    <script>
+        async function testSearch() {
+            const query = document.getElementById('searchInput').value.trim();
+            const resultsEl = document.getElementById('results');
+            resultsEl.innerHTML = '';
+
+            if (!query) {
+                alert('Please enter a search term');
+                return;
+            }
+
+            // NOTE: It's safer to call your own backend that forwards the request to NewsAPI.
+            // Keeping the key in client-side JS can expose it. Replace the apiKey below with a server proxy URL if possible.
+            const apiKey = '53813f28329f401fbc458be98ba84802';
+            const q = encodeURIComponent(query);
+            const url = `https://newsapi.org/v2/everything?q=${q}&pageSize=10&sortBy=publishedAt&language=en&apiKey=${apiKey}`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                // NewsAPI returns { status: 'ok'|'error', ... }
+                if (!response.ok || data.status !== 'ok') {
+                    const msg = data && data.message ? data.message : `HTTP ${response.status}`;
+                    resultsEl.innerHTML = `<p style="color:red">Error from NewsAPI: ${msg}. If this is a CORS or key error, run requests from a server (proxy) instead of the browser.</p>`;
+                    return;
+                }
+
+                const articles = data.articles || [];
+                if (articles.length === 0) {
+                    resultsEl.innerHTML = '<p>No articles found for that query.</p>';
+                    return;
+                }
+
+                const fragment = document.createDocumentFragment();
+                articles.forEach(a => {
+                    const div = document.createElement('div');
+                    div.className = 'article';
+
+                    const imgSrc = a.urlToImage || 'https://via.placeholder.com/140x90?text=No+Image';
+                    const img = document.createElement('img');
+                    img.src = imgSrc;
+                    img.alt = a.title || 'image';
+                    div.appendChild(img);
+
+                    const h3 = document.createElement('h3');
+                    const link = document.createElement('a');
+                    link.href = a.url || '#';
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.textContent = a.title || 'Untitled';
+                    h3.appendChild(link);
+                    div.appendChild(h3);
+
+                    const meta = document.createElement('div');
+                    meta.className = 'meta';
+                    const source = (a.source && a.source.name) ? a.source.name : 'Unknown source';
+                    const date = a.publishedAt ? new Date(a.publishedAt).toLocaleString() : '';
+                    meta.textContent = `${source}${date ? ' • ' + date : ''}`;
+                    div.appendChild(meta);
+
+                    const p = document.createElement('p');
+                    p.textContent = a.description || '';
+                    div.appendChild(p);
+
+                    const clear = document.createElement('div');
+                    clear.className = 'clear';
+                    div.appendChild(clear);
+
+                    fragment.appendChild(div);
+                });
+
+                resultsEl.appendChild(fragment);
+            } catch (error) {
+                console.error('Error:', error);
+                resultsEl.innerHTML = `<p style="color:red">Error: ${error.message}. If calls are blocked by CORS, run the request from a server-side proxy.</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

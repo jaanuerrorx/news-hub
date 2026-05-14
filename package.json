@@ -1,0 +1,36 @@
+{
+  "name": "newshub",
+  "version": "1.0.0",
+  "description": "Advanced News Aggregator with Smart Search and Filtering",
+  "main": "index.html",
+  "scripts": {
+    "start": "serve -s . -p 8080",
+    "dev": "serve -s . -p 3000",
+    "build": "echo 'No build process required for static site'",
+    "deploy": "gh-pages -d ."
+  },
+  "keywords": [
+    "news",
+    "aggregator",
+    "javascript",
+    "tailwind",
+    "responsive",
+    "search",
+    "filter",
+    "newsapi"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "homepage": "https://your-username.github.io/newshub",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/newshub.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/newshub/issues"
+  },
+  "devDependencies": {
+    "serve": "^14.2.0",
+    "gh-pages": "^6.0.0"
+  }
+}
